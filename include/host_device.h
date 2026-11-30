@@ -30,16 +30,33 @@ struct Vertex {
 struct Material {
     VEC4 emissiveFactor;
     VEC4 baseColorFactor;
+    VEC4 specularColorFactor;
 
     int baseColorTexture;
     int normalTexture;
     int metallicRoughnessTexture;
     int occlusionTexture;
     int emissiveTexture;
+    int specularColorTexture;
 
     float metallicFactor;
     float roughnessFactor;
     float transmissionFactor;
+    float emissiveStrength;
+
+    int _pad0;
+    int _pad1;
+};
+
+struct EmissiveTriangle {
+    VEC3 v0;
+    VEC3 v1;
+    VEC3 v2;
+    VEC2 u0; // texture coordinate of triangle corners
+    VEC2 u1;
+    VEC2 u2;
+    UINT32 materialIndex;
+    float cdfWeight;
 };
 
 struct PushConstants {

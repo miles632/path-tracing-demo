@@ -96,9 +96,20 @@ void main() {
         return;
     }
 
-    if (mat.emissiveTexture > -1) {
-        // skip 4 now
+    float roughness = mat.roughnessFactor;
+    float metallic = mat.metallicFactor;
+    if (mat.metallicRoughnessTexture > -1) {
+        vec3 materialRoughness = textureLod(DiffuseTex[nonuniformEXT(mat.metallicRoughnessTexture)], uv, 0.0).rgb;
+        roughness *= materialRoughness.g;
+        metallic *= materialRoughness.b;
     }
+    // DEBUG: metallic surfaces = red, diffuse = green
+    //payload.ColorAndDistance = vec4(metallic, roughness, 0.0, gl_HitTEXT);
+    /*
+    payload.ColorAndDistance = vec4(0.0, roughness > 0.5 ? 1.0 : 0.0, roughness > 0.5 ? 0.0 : 1.0, gl_HitTEXT);
+    payload.ScatterDir = vec4(0.0);
+    return;
+    */
 
     vec3 directLight = vec3(0.0); // the final light that will be added to the payload contribution
     vec3 hitPos = gl_WorldRayOriginEXT + gl_HitTEXT * gl_WorldRayDirectionEXT;
@@ -203,9 +214,10 @@ void main() {
         }
     }
 
-    vec3 baseReflectance = mix(vec3(0.04) * specularColor, color, mat.metallicFactor);
+    //vec3 baseReflectance = mix(vec3(0.04) * specularColor, color, mat.metallicFactor);
+    vec3 baseReflectance = vec3(0.5);
 
     payload = scatter(worldNormal, gl_WorldRayDirectionEXT, gl_HitTEXT,
-        payload.RandomSeed, color, mat.metallicFactor, mat.roughnessFactor, mat.transmissionFactor, 1.5, baseReflectance);
+        payload.RandomSeed, color, metallic, roughness, mat.transmissionFactor, 1.5, baseReflectance);
     payload.Radiance = directLight;
 }

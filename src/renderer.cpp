@@ -2292,6 +2292,10 @@ Material Renderer::fetchMaterialInfo(const tinygltf::Material& mat, const std::v
         m.emissiveFactor = glm::vec4((float)mat.emissiveFactor[0], (float)mat.emissiveFactor[1], (float)mat.emissiveFactor[2], 0.0f);
     }
 
+    if (pbr.metallicRoughnessTexture.index >= 0) {
+        m.metallicRoughnessTexture = map[pbr.metallicRoughnessTexture.index];
+    }
+
     //float transmissionFactor = 0.0f;
     if (mat.extensions.count("KHR_materials_transmission")) {
         auto &ext = mat.extensions.at("KHR_materials_transmission");
