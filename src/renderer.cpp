@@ -698,13 +698,22 @@ void Renderer::pickPhysicalDevice() {
     std::vector<VkPhysicalDevice> devices(deviceCount);
     vkEnumeratePhysicalDevices(instance, &deviceCount, devices.data());
 
+    VkPhysicalDevice fallback = VK_NULL_HANDLE;
     for (const auto& device_: devices) {
-        if (isDeviceSuitable(device_)) {
-            physicalDevice = device_;
-            break;
-        }
+	if (!isDeviceSuitable(device_)) continue;
+	
+	VkPhysicalDeviceProperties props;
+	vkGetPhysicalDeviceProperties(device_, &props);
+
+	if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
+		physicalDevice = device_;
+		return;
+	}
+	if (fallback == VK_NULL_HANDLE) fallback = device_;
     }
 
+
+    physicalDevice = fallback;
     if (physicalDevice == VK_NULL_HANDLE) {
         throw std::runtime_error("failed to find a suitable GPU!");
     }
@@ -1046,6 +1055,7 @@ void Renderer::createImageViews() {
 
 
 void Renderer::createBuffer(VkDeviceSize size, VkBufferUsageFlags usageFlags, VkMemoryPropertyFlags propertyFlags, VkBuffer& buffer, VkDeviceMemory& bufferMemory) {
+    if (size == 0) size = 1;
     VkBufferCreateInfo bufferInfo{};
     bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
     bufferInfo.size = size;

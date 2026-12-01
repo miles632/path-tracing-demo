@@ -2,17 +2,14 @@
 
 #include <iostream>
 
-#include "../external/imgui/imgui.h"
-#include "../external/imgui/backends/imgui_impl_vulkan.h"
-#include "../external/imgui/backends/imgui_impl_glfw.h"
+#include "imgui.h"
+#include "imgui_impl_vulkan.h"
+#include "imgui_impl_glfw.h"
 
-#include "../renderer.h"
-#include "../globals.h"
-#include "../../../1.4.321.1/x86_64/include/vulkan/vulkan_core.h"
-#include "../include/globals.h"
-#include "../include/renderer.h"
-#include "../include/renderer.h"
+#include "renderer.h"
+#include "globals.h"
 
+#include <vulkan/vulkan.h>
 
 GUI::GUI(Renderer* rd) {
     IMGUI_CHECKVERSION();
@@ -77,7 +74,29 @@ void GUI::draw(Renderer* rd, VkCommandBuffer cmdBuf) {
         rd->pendingSceneRecreate = true;
     }
 
-    if (ImGui::SliderFloat("Lichtintensität", &rd->settings.sunIntensity, 0.1f, 10.0f, "%.2f", 0)) {
+    if (ImGui::SliderFloat("Beleuchtungsstärke", &rd->settings.sunIntensity, 0.1f, 10.0f, "%.2f", 0)) {
+        rd->frameCount = 0;
+    }
+
+    if (ImGui::SliderAngle("Sonnenazimut", &rd->settings.sunAzimuth, 0.0f, 360.0f)) {
+        rd->frameCount = 0;
+    }
+
+    if (ImGui::SliderAngle("Sonnenhöhe", &rd->settings.sunElevation, 0.0f, 90.0f)) {
+        rd->frameCount = 0;
+    }
+
+    if (ImGui::SliderFloat("Belichtung", &rd->settings.exposure, 0.05f, 16.0f, "%.2f", ImGuiSliderFlags_Logarithmic)) {
+        rd->frameCount = 0;
+    }
+
+    // Sky on/off + brightness, single source of truth (skyBrightness)
+    bool skyOn = rd->settings.skyBrightness > 0.0f;
+    if (ImGui::Checkbox("Himmel", &skyOn)) {
+        rd->settings.skyBrightness = skyOn ? 1.0f : 0.0f;
+        rd->frameCount = 0;
+    }
+    if (ImGui::SliderFloat("Himmelshelligkeit", &rd->settings.skyBrightness, 0.0f, 5.0f, "%.2f", 0)) {
         rd->frameCount = 0;
     }
 
@@ -85,13 +104,11 @@ void GUI::draw(Renderer* rd, VkCommandBuffer cmdBuf) {
         rd->frameCount = 0;
     }
 
-    if (ImGui::SliderInt("Anzahl der Samples", &rd->settings.numSamples, 1, 32, "%d", 0)) {
+    if (ImGui::SliderInt("Samples", &rd->settings.numSamples, 1, 32, "%d", 0)) {
         rd->frameCount = 0;
     }
 
-    if (ImGui::ColorPicker3("Background color" , &rd->settings.backgroundColor.r)) {
-        rd->frameCount = 0;
-    }
+
 
     ImGui::ShowDemoWindow();
     ImGui::End();

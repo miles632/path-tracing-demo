@@ -47,6 +47,10 @@ struct SceneSettings {
     int maxBounces = 6;
     int numSamples = 2;
     glm::vec4 backgroundColor = glm::vec4( 0.53f, 0.81f, 0.98f, 1.0f);
+    float sunAzimuth    = 0.0f;
+    float sunElevation  = 0.785398163f; // 45 deg, radians
+    float exposure      = 1.0f;
+    float skyBrightness = 1.0f;
 };
 
 struct SwapChainSupportDetails {
@@ -126,7 +130,7 @@ struct Renderer {
     std::vector<VkCommandBuffer> commandBuffers;
 
     const char* scenes[4] = {"dragon/", "Sponza/glTF/", "sphereTest/", "bistro/"};
-    size_t sceneIndex = 2;
+    size_t sceneIndex = 1;
     bool pendingSceneRecreate = false;
     bool cameraStateChanged = false;
 
@@ -190,7 +194,7 @@ struct Renderer {
     Camera camera;
 
     float lastFrameT = 0.0f;
-    uint frameCount = 0;
+    uint32_t frameCount = 0;
 
     VkImageView storageImageView_RT;
     VkDeviceMemory storageImageMemory_RT;

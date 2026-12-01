@@ -10,7 +10,11 @@ size_t alignUp(size_t n, size_t alignment) {
 void arenaInit(struct Arena *arena, size_t size) {
     arena->alignment = 1;
 
-    void* memory = aligned_alloc(arena->alignment, alignUp(size, arena->alignment));
+#ifdef _WIN32
+    void* memory = _aligned_malloc(alignUp(size, arena->alignment), arena->alignment);
+#else
+    void* memory = aligned_alloc(alignUp(size, arena->alignment), arena->alignment);
+#endif
     if (!memory) throw std::runtime_error("malloc failed allocating for arena");
 
     arena->data = reinterpret_cast<std::byte*>(memory);
@@ -43,7 +47,11 @@ void arenaGrow(struct Arena *arena, size_t requiredSize) {
         newCapacity *= 2;
     }
 
-    void* newMem = aligned_alloc(arena->alignment, alignUp(newCapacity, arena->alignment));
+#ifdef _WIN32
+    void* newMem = _aligned_malloc(alignUp(newCapacity, arena->alignment),arena->alignment);
+#else
+    void* newMem = aligned_alloc(alignUp(newCapacity, arena->alignment),arena->alignment);
+#endif
     memcpy(newMem, arena->data, arena->offset);
 
     free(arena->data);
